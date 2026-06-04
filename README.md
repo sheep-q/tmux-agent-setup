@@ -6,6 +6,19 @@ trạng thái agent" và "notification khi xong lượt" cho **Claude Code** và
 > Bản này **portable**: không hardcode đường dẫn theo user. Plugin Codex tự chứa script và dùng
 > `${CLAUDE_PLUGIN_ROOT}`; phía Claude Code dùng `$HOME`. Chạy được trên mọi account macOS.
 
+## Demo
+
+Màu viền pane phản ánh trạng thái agent — liếc qua là biết pane nào đang chạy / chờ input / đã xong:
+
+![Màu viền pane tmux theo trạng thái agent: running (vàng), waiting (cam), done (xám), focus (cyan)](docs/img/states.png)
+
+| Viền | State | Khi nào |
+|---|---|---|
+| 🟡 Vàng (colour220) | `running` | Agent đang chạy (`UserPromptSubmit` / `PostToolUse`) |
+| 🟠 Cam (colour208) | `waiting` | Chờ approve / input (`Notification` / `PermissionRequest`) |
+| ⚫ Xám (colour240) | `done` / idle | Đã xong một lượt (`Stop`) |
+| 🔵 Cyan (colour39) | focus | Pane đang chọn — luôn cyan, đè state |
+
 ---
 
 ## 1. Yêu cầu
