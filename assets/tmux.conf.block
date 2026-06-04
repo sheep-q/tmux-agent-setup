@@ -1,0 +1,51 @@
+# True color (24-bit RGB) passthrough cho programs chạy trong tmux
+# Cần CẢ HAI: terminal-features (cho output ra terminal ngoài) + terminal-overrides RGB
+# (cho input/storage trong pane buffer). Thiếu vế thứ 2 → tmux downsample 24-bit về 256-color
+# ngay khi đọc vào buffer, khiến statusline (oh-my-posh) trong tmux trông nhạt hơn ngoài tmux.
+set -g default-terminal "tmux-256color"
+set -as terminal-features ",*:RGB"
+set -ag terminal-overrides ",xterm-256color:RGB,*256col*:RGB,alacritty:RGB,xterm-kitty:RGB"
+
+# Cho phép escape sequence passthrough qua tmux (để OSC 9 notification của agent/iTerm2
+# từ pane tới được terminal ngoài).
+set -g allow-passthrough on
+
+# Đổi prefix sang Ctrl+a (dễ bấm hơn Ctrl+b)
+unbind C-b
+set -g prefix C-a
+bind C-a send-prefix
+
+# Bật mouse: scroll, click chọn pane, resize bằng kéo border
+set -g mouse on
+
+# Index bắt đầu từ 1 (thay vì 0) cho dễ bấm
+set -g base-index 1
+setw -g pane-base-index 1
+set -g renumber-windows on
+
+# === Copy mode + clipboard Mac ===
+
+# Dùng vim-style key trong copy mode
+setw -g mode-keys vi
+
+# Copy bằng bàn phím: v để bắt đầu chọn, y để copy ra clipboard Mac
+bind-key -T copy-mode-vi v send-keys -X begin-selection
+bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel "pbcopy"
+
+# Copy bằng chuột: thả chuột là copy ra clipboard Mac, clear selection, KHÔNG thoát copy-mode
+# (tránh tmux nhảy về live view = scroll to bottom)
+bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe "pbcopy" \; send-keys -X clear-selection
+
+# Double/triple click: copy từ / dòng
+bind-key -T copy-mode-vi DoubleClick1Pane select-pane \; send-keys -X select-word \; send-keys -X copy-pipe "pbcopy" \; send-keys -X clear-selection
+bind-key -T copy-mode-vi TripleClick1Pane select-pane \; send-keys -X select-line \; send-keys -X copy-pipe "pbcopy" \; send-keys -X clear-selection
+
+# Click chuột phải để thoát copy-mode khi muốn về live view (sẽ scroll to bottom — đây là chủ động)
+bind-key -T copy-mode-vi MouseDown3Pane send-keys -X cancel
+
+# === Màu viền pane theo trạng thái agent (Claude Code / Codex) ===
+# Pane đang focus: viền cyan đậm. Pane KHÔNG focus đổi màu theo biến per-pane @cc_state
+# do hook agent set (cc-tmux-state.sh): running=vàng, waiting=cam, done/idle=xám mờ.
+# Nhờ vậy liếc qua là biết pane nào đang chạy / đang đợi input.
+set -g pane-active-border-style 'fg=colour39,bold'
+set -g pane-border-style '#{?#{==:#{@cc_state},running},fg=colour220,#{?#{==:#{@cc_state},waiting},fg=colour208,fg=colour240}}'

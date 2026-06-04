@@ -1,0 +1,8 @@
+{
+  "name": "cc-tmux-state",
+  "version": "1.0.0",
+  "description": "Set tmux @cc_state per pane (running/done/waiting) so pane-border-style colors the border.",
+  "author": {
+    "name": "lucas"
+  }
+}

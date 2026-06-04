@@ -1,0 +1,14 @@
+{
+  "name": "cc-tmux-local",
+  "interface": {
+    "displayName": "CC tmux state (local)"
+  },
+  "plugins": [
+    {
+      "name": "cc-tmux-state",
+      "description": "Đổi màu viền tmux pane theo trạng thái chạy của Codex.",
+      "source": "./plugins/cc-tmux-state",
+      "category": "Productivity"
+    }
+  ]
+}

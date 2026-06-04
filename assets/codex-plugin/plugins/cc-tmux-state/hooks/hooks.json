@@ -1,0 +1,33 @@
+{
+  "description": "Đặt biến per-pane @cc_state để pane-border-style của tmux đổi màu viền theo trạng thái Codex. Portable: dùng ${CLAUDE_PLUGIN_ROOT}, không phụ thuộc home path.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/cc-tmux-state.sh\" running" }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/cc-tmux-state.sh\" waiting" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/cc-tmux-state.sh\" running" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/cc-tmux-state.sh\" done" }
+        ]
+      }
+    ]
+  }
+}
